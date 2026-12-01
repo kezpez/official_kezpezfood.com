@@ -142,9 +142,9 @@
         shownDate = ''
         applyDate()
     })
-    // Background music: off by default (browsers only allow sound after a tap).
-    // The visitor's choice is remembered; if they left it on, it starts again
-    // on their first tap anywhere on the page.
+    // Background music: on by default. Browsers block sound until the visitor
+    // interacts, so we try right away and otherwise start on their first tap
+    // anywhere on the page. Turning it off is remembered.
     var KEY_MUSIC = 'advent2026:music'
     var music = document.getElementById('bgMusic')
     var musicToggle = document.getElementById('musicToggle')
@@ -172,15 +172,28 @@
         musicToggle.textContent = musicOn ? '♪ music on' : '♪ music off'
         musicToggle.setAttribute('aria-pressed', String(musicOn))
     }
+    var unlockEvents = ['pointerup', 'touchend', 'click', 'keydown']
+    function waitForTap() {
+        unlockEvents.forEach(function (t) {
+            document.addEventListener(t, unlock, true)
+        })
+    }
+    function unlock(e) {
+        if (e.target === musicToggle || !musicOn || !music.paused) return
+        startMusic()
+    }
     function startMusic() {
         music.volume = 0
         var p = music.play()
         if (p && p.then) {
             p.then(function () {
+                unlockEvents.forEach(function (t) {
+                    document.removeEventListener(t, unlock, true)
+                })
                 fadeTo(0.6)
             }).catch(function () {
-                musicOn = false
-                setMusicUI()
+                // Blocked until the visitor taps; keep the label "on" and wait.
+                waitForTap()
             })
         } else {
             fadeTo(0.6)
@@ -198,18 +211,9 @@
         if (musicOn) startMusic()
         else stopMusic()
     })
-    if (store.get(KEY_MUSIC) === 'on') {
-        musicOn = true
-        setMusicUI()
-        var resume = function (e) {
-            document.removeEventListener('pointerdown', resume, true)
-            document.removeEventListener('keydown', resume, true)
-            if (e.target === musicToggle) return // the toggle handles itself
-            if (musicOn && music.paused) startMusic()
-        }
-        document.addEventListener('pointerdown', resume, true)
-        document.addEventListener('keydown', resume, true)
-    }
+    musicOn = store.get(KEY_MUSIC) !== 'off'
+    setMusicUI()
+    if (musicOn) startMusic()
     // Pause while the tab is hidden, pick back up when it returns.
     document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'hidden') {

@@ -288,8 +288,8 @@ ol {
 }
 .music-toggle {
     position: absolute;
-    left: 18px;
-    top: 841px;
+    left: 10px;
+    top: 10px;
     font-family: var(--sans);
     font-size: 9px;
     letter-spacing: 0.02em;
