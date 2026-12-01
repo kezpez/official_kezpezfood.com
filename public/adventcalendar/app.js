@@ -266,11 +266,6 @@
             el.links.appendChild(
                 link(d.devo, 'Read full devo here on YouVersion')
             )
-        if (d.devo && d.video) {
-            var sep = document.createElement('span')
-            sep.textContent = '|'
-            el.links.appendChild(sep)
-        }
         if (d.video)
             el.links.appendChild(
                 link(d.video, 'View today’s related The BibleProject video')
