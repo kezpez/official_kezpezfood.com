@@ -254,6 +254,23 @@
             cur.verse === total - 1 ? 'back to the first verse' : 'Next verse'
     }
 
+    // Size the brush border to the reflection box (its height changes per day).
+    var reflectionBox = document.getElementById('reflectionBox')
+    function fitBrushBorder() {
+        var w = reflectionBox.offsetWidth,
+            h = reflectionBox.offsetHeight
+        if (!w || !h) return
+        reflectionBox
+            .querySelectorAll('.brush-border rect')
+            .forEach(function (r) {
+                r.setAttribute('x', 2.5)
+                r.setAttribute('y', 2.5)
+                r.setAttribute('width', w - 5)
+                r.setAttribute('height', h - 5)
+                r.setAttribute('rx', 9.5)
+            })
+    }
+
     function openDay(n, btn) {
         var d = DAYS[n - 1]
         if (!d) return
@@ -291,6 +308,7 @@
         show(dayOverlay)
         el.scroll.scrollTop = 0
         renderVerse()
+        fitBrushBorder()
 
         if (btn && !opened[n]) {
             opened[n] = true
