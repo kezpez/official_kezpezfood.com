@@ -174,19 +174,37 @@ ol {
     width: 54.851px;
     height: 54.851px;
     border-radius: 6.62px;
-    background: url('/adventcalendar/assets/block.webp') center / 100% 100%
-        no-repeat;
+    overflow: hidden;
+    /* soft tan backing that peeks out behind the box art (Figma: day block component fill) */
+    background: #e9b47a url('/adventcalendar/assets/panel.webp') 30% 40% / 520%
+        auto no-repeat;
+    box-shadow: inset 0 -1px 2px rgba(106, 50, 32, 0.18);
     font-weight: 700;
     font-style: italic;
     font-size: 17.023px;
     line-height: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     transition: transform 0.15s ease;
 }
+/* the box art sits slightly up and in, so the backing shows like a shadow */
+.day::before {
+    content: '';
+    position: absolute;
+    left: 1.6px;
+    top: 0.3px;
+    width: 52.2px;
+    height: 50.6px;
+    background: url('/adventcalendar/assets/block.webp') center / 100% 100%
+        no-repeat;
+}
+/* number centered on the white oval (oval center ≈ 25.6px, 24px in the box) */
 .day span {
-    transform: translateY(-0.77px);
+    position: absolute;
+    left: 25.8px;
+    top: 27px;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: 'lnum' 1;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
 }
 .day:active {
     transform: scale(0.96);
@@ -198,6 +216,7 @@ ol {
 
 /* current_day variant: the glowing box */
 .day.is-today {
+    background-image: none;
     background-color: #ffda6b;
     box-shadow:
         0 0 15.131px 2.837px rgba(255, 211, 81, 0.6),
