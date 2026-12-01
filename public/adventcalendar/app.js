@@ -304,6 +304,10 @@
         })
         el.note.textContent = notes.join(' ')
         el.note.hidden = notes.length === 0
+        document.getElementById('reflectionTitle').textContent =
+            el.reflections.children.length === 1
+                ? 'Reflection Question'
+                : 'Reflection Questions'
 
         show(dayOverlay)
         el.scroll.scrollTop = 0
