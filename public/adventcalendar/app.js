@@ -46,6 +46,7 @@
     }
     var label = document.getElementById('todayLabel')
     var today = -1
+    var viewAll = false
     var shownDate = ''
 
     // ---------- Scaling (artboard is 402×874 like the Figma frame) ----------
@@ -94,7 +95,7 @@
             var n = +b.dataset.day
             var state = n < today ? 'past' : n === today ? 'today' : 'locked'
             b.classList.toggle('is-today', state === 'today')
-            b.classList.toggle('is-locked', state === 'locked')
+            b.classList.toggle('is-locked', state === 'locked' && !viewAll)
             b.setAttribute(
                 'aria-label',
                 'Day ' +
@@ -131,6 +132,16 @@
     }
     applyDate()
     scheduleMidnight()
+
+    // "view all" unlocks every box (handy for testing); "view today" goes back to normal.
+    var viewToggle = document.getElementById('viewToggle')
+    viewToggle.addEventListener('click', function () {
+        viewAll = !viewAll
+        viewToggle.textContent = viewAll ? 'view today' : 'view all'
+        viewToggle.setAttribute('aria-pressed', String(viewAll))
+        shownDate = ''
+        applyDate()
+    })
     // Phones pause timers while the screen is off or the tab is in the
     // background, so re-check the date whenever the page comes back.
     document.addEventListener('visibilitychange', function () {
