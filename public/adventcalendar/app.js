@@ -34,7 +34,7 @@
         if (m) return new Date(+m[1], +m[2] - 1, +m[3])
         return new Date()
     }
-    var now = currentDate()
+    var isPreview = /[?&]date=/.test(window.location.search)
     // Which advent day is "today"? 0 = before Dec 1, 26 = after Dec 25.
     function todayIndex(d) {
         var start = new Date(YEAR, MONTH, 1),
@@ -44,12 +44,9 @@
         if (day > end) return 26
         return day.getDate()
     }
-    var today = todayIndex(now)
-
     var label = document.getElementById('todayLabel')
-    label.textContent =
-        'Today: ' +
-        now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    var today = -1
+    var shownDate = ''
 
     // ---------- Scaling (artboard is 402×874 like the Figma frame) ----------
     function fit() {
@@ -78,24 +75,75 @@
         b.type = 'button'
         b.className = 'day'
         b.dataset.day = n
-        var state = n < today ? 'past' : n === today ? 'today' : 'locked'
-        if (state === 'today') b.classList.add('is-today')
-        if (state === 'locked') b.classList.add('is-locked')
         if (opened[n]) b.classList.add('is-opened')
-        b.setAttribute(
-            'aria-label',
-            'Day ' +
-                n +
-                (state === 'today'
-                    ? ', today'
-                    : state === 'locked'
-                      ? ', not open yet'
-                      : '')
-        )
-        if (state === 'today') b.setAttribute('aria-current', 'date')
         b.innerHTML = '<span>' + n + '</span>'
         grid.appendChild(b)
     }
+
+    // Set the "Today" label and every box's state from the current date.
+    function applyDate() {
+        var now = currentDate()
+        var key = now.toDateString()
+        if (key === shownDate) return
+        shownDate = key
+        today = todayIndex(now)
+        label.textContent =
+            'Today: ' +
+            now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+        grid.querySelectorAll('.day').forEach(function (b) {
+            var n = +b.dataset.day
+            var state = n < today ? 'past' : n === today ? 'today' : 'locked'
+            b.classList.toggle('is-today', state === 'today')
+            b.classList.toggle('is-locked', state === 'locked')
+            b.setAttribute(
+                'aria-label',
+                'Day ' +
+                    n +
+                    (state === 'today'
+                        ? ', today'
+                        : state === 'locked'
+                          ? ', not open yet'
+                          : '')
+            )
+            if (state === 'today') b.setAttribute('aria-current', 'date')
+            else b.removeAttribute('aria-current')
+        })
+    }
+
+    // Switch to the new day automatically at midnight (the visitor's local time).
+    var midnightTimer = null
+    function scheduleMidnight() {
+        clearTimeout(midnightTimer)
+        if (isPreview) return
+        var now = new Date()
+        var next = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate() + 1,
+            0,
+            0,
+            1
+        )
+        midnightTimer = setTimeout(function () {
+            applyDate()
+            scheduleMidnight()
+        }, next - now)
+    }
+    applyDate()
+    scheduleMidnight()
+    // Phones pause timers while the screen is off or the tab is in the
+    // background, so re-check the date whenever the page comes back.
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+            applyDate()
+            scheduleMidnight()
+        }
+    })
+    window.addEventListener('pageshow', function () {
+        applyDate()
+        scheduleMidnight()
+    })
+    window.addEventListener('focus', applyDate)
 
     grid.addEventListener('click', function (e) {
         var btn = e.target.closest('.day')
