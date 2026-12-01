@@ -316,6 +316,51 @@ ol {
     }
 }
 
+/* Day 1: card starts small so the confetti can burst out from behind it, then springs to full size */
+.card-wrap.celebrate {
+    animation: celebrate 1.6s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+.card-wrap.celebrate .card {
+    animation: none;
+}
+@keyframes celebrate {
+    0% {
+        transform: scale(0.35);
+        opacity: 0;
+    }
+    12% {
+        transform: scale(0.5);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(0.53);
+    }
+    85% {
+        transform: scale(1.03);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Day 1 confetti: crayon-textured pieces that spring out from behind the card */
+.confetti {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+.confetti svg {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    overflow: visible;
+    will-change: transform, opacity;
+}
+.confetti svg * {
+    filter: url(#crayon);
+}
+
 .card-wrap {
     position: relative;
     width: calc(335px * var(--cs));

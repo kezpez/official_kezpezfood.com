@@ -271,6 +271,139 @@
             })
     }
 
+    // ---------- Day 1 confetti ----------
+    var confettiLayer = document.getElementById('confetti')
+    var CONFETTI_COLORS = [
+        '#931d16', // red
+        '#c0392b', // bright red
+        '#757f3f', // olive green
+        '#2f6b3a', // pine green
+        '#fcc21b', // gold
+        '#f2c94c', // soft gold
+        '#fff2dd', // cream
+    ]
+    var CONFETTI_SHAPES = [
+        // crayon strip
+        '<rect x="-6" y="-2.2" width="12" height="4.4" rx="1.6" />',
+        // dot
+        '<circle r="3.4" />',
+        // little squiggle
+        '<path d="M-7 1 C-4 -3 -2 4 1 0 S5 -3 7 1" fill="none" stroke-width="2.6" stroke-linecap="round" />',
+        // star
+        '<path d="M0 -5 L1.5 -1.5 L5 -1.2 L2.3 1.1 L3.1 4.8 L0 2.9 L-3.1 4.8 L-2.3 1.1 L-5 -1.2 L-1.5 -1.5 Z" />',
+        // triangle
+        '<path d="M0 -4.5 L4.2 3.6 L-4.2 3.6 Z" />',
+    ]
+    function burstConfetti() {
+        if (!confettiLayer.animate) return false
+        if (
+            window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        )
+            return false
+        confettiLayer.textContent = ''
+        var cs =
+            parseFloat(
+                getComputedStyle(document.documentElement).getPropertyValue(
+                    '--cs'
+                )
+            ) || 1
+        // the card is shown at about half size while the confetti bursts
+        var halfW = (335 * cs * 0.5) / 2,
+            halfH = (718 * cs * 0.5) / 2
+        var reach = Math.hypot(window.innerWidth, window.innerHeight) / 2
+        var count = 70
+        for (var i = 0; i < count; i++) {
+            var color =
+                CONFETTI_COLORS[
+                    Math.floor(Math.random() * CONFETTI_COLORS.length)
+                ]
+            var shape =
+                CONFETTI_SHAPES[
+                    Math.floor(Math.random() * CONFETTI_SHAPES.length)
+                ]
+            var isStroke = shape.indexOf('stroke-width') !== -1
+            var svg = document.createElementNS(
+                'http://www.w3.org/2000/svg',
+                'svg'
+            )
+            svg.setAttribute('width', '16')
+            svg.setAttribute('height', '16')
+            svg.setAttribute('viewBox', '-8 -8 16 16')
+            svg.innerHTML = shape.replace(
+                /^<(\w+)/,
+                '<$1 ' + (isStroke ? 'stroke="' : 'fill="') + color + '"'
+            )
+            confettiLayer.appendChild(svg)
+
+            // start hidden behind the card, spring out past its edges
+            var angle = Math.random() * Math.PI * 2
+            var cos = Math.cos(angle),
+                sin = Math.sin(angle)
+            var edge = Math.min(
+                halfW / Math.max(Math.abs(cos), 0.001),
+                halfH / Math.max(Math.abs(sin), 0.001)
+            )
+            var startR = edge * (0.3 + Math.random() * 0.5)
+            var endR = edge + 40 + Math.random() * Math.max(reach - edge, 80)
+            var sx = cos * startR,
+                sy = sin * startR
+            var ex = cos * endR,
+                ey = sin * endR
+            var scale = (0.8 + Math.random() * 0.9) * cs
+            var spin =
+                (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 360)
+            var drop = 25 + Math.random() * 45
+            var delay = Math.random() * 180
+            var duration = 1500 + Math.random() * 900
+            var t = function (x, y, r, s) {
+                return (
+                    'translate(-50%, -50%) translate(' +
+                    x.toFixed(1) +
+                    'px,' +
+                    y.toFixed(1) +
+                    'px) rotate(' +
+                    r.toFixed(0) +
+                    'deg) scale(' +
+                    s.toFixed(2) +
+                    ')'
+                )
+            }
+            var anim = svg.animate(
+                [
+                    {
+                        transform: t(sx, sy, 0, scale * 0.6),
+                        opacity: 1,
+                        offset: 0,
+                    },
+                    {
+                        transform: t(ex, ey, spin * 0.6, scale),
+                        opacity: 1,
+                        offset: 0.45,
+                        easing: 'ease-in',
+                    },
+                    {
+                        transform: t(ex * 1.04, ey + drop, spin, scale * 0.9),
+                        opacity: 0,
+                        offset: 1,
+                    },
+                ],
+                {
+                    duration: duration,
+                    delay: delay,
+                    easing: 'cubic-bezier(.12,.75,.3,1)',
+                    fill: 'both',
+                }
+            )
+            anim.onfinish = (function (el) {
+                return function () {
+                    el.remove()
+                }
+            })(svg)
+        }
+        return true
+    }
+
     function openDay(n, btn) {
         var d = DAYS[n - 1]
         if (!d) return
@@ -313,6 +446,12 @@
         el.scroll.scrollTop = 0
         renderVerse()
         fitBrushBorder()
+        var wrap = dayOverlay.querySelector('.card-wrap')
+        wrap.classList.remove('celebrate')
+        if (n === 1 && burstConfetti()) {
+            void wrap.offsetWidth
+            wrap.classList.add('celebrate')
+        }
 
         if (btn && !opened[n]) {
             opened[n] = true
