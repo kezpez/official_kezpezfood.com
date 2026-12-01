@@ -286,6 +286,27 @@ ol {
     padding: 6px 10px;
     z-index: 3;
 }
+.music-toggle {
+    position: absolute;
+    left: 18px;
+    top: 841px;
+    font-family: var(--sans);
+    font-size: 9px;
+    letter-spacing: 0.02em;
+    color: #cdbfa9;
+    padding: 6px 10px;
+    z-index: 3;
+}
+.music-toggle[aria-pressed='true'] {
+    color: #931d16;
+}
+.music-toggle:focus {
+    outline: none;
+}
+.music-toggle:focus-visible {
+    outline: 1px solid #cdbfa9;
+    border-radius: 4px;
+}
 .view-toggle:focus {
     outline: none;
 }

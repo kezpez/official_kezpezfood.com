@@ -142,6 +142,86 @@
         shownDate = ''
         applyDate()
     })
+    // Background music: off by default (browsers only allow sound after a tap).
+    // The visitor's choice is remembered; if they left it on, it starts again
+    // on their first tap anywhere on the page.
+    var KEY_MUSIC = 'advent2026:music'
+    var music = document.getElementById('bgMusic')
+    var musicToggle = document.getElementById('musicToggle')
+    var musicOn = false
+    var fadeTimer = null
+    // Fade in steps. iPhones ignore volume changes, so this always finishes
+    // after a fixed number of steps rather than waiting on the volume value.
+    function fadeTo(target, done) {
+        clearInterval(fadeTimer)
+        var from = music.volume
+        var step = 0
+        var steps = 12
+        fadeTimer = setInterval(function () {
+            step++
+            try {
+                music.volume = from + (target - from) * (step / steps)
+            } catch (err) {}
+            if (step >= steps) {
+                clearInterval(fadeTimer)
+                if (done) done()
+            }
+        }, 60)
+    }
+    function setMusicUI() {
+        musicToggle.textContent = musicOn ? '♪ music on' : '♪ music off'
+        musicToggle.setAttribute('aria-pressed', String(musicOn))
+    }
+    function startMusic() {
+        music.volume = 0
+        var p = music.play()
+        if (p && p.then) {
+            p.then(function () {
+                fadeTo(0.6)
+            }).catch(function () {
+                musicOn = false
+                setMusicUI()
+            })
+        } else {
+            fadeTo(0.6)
+        }
+    }
+    function stopMusic() {
+        fadeTo(0, function () {
+            music.pause()
+        })
+    }
+    musicToggle.addEventListener('click', function () {
+        musicOn = !musicOn
+        store.set(KEY_MUSIC, musicOn ? 'on' : 'off')
+        setMusicUI()
+        if (musicOn) startMusic()
+        else stopMusic()
+    })
+    if (store.get(KEY_MUSIC) === 'on') {
+        musicOn = true
+        setMusicUI()
+        var resume = function (e) {
+            document.removeEventListener('pointerdown', resume, true)
+            document.removeEventListener('keydown', resume, true)
+            if (e.target === musicToggle) return // the toggle handles itself
+            if (musicOn && music.paused) startMusic()
+        }
+        document.addEventListener('pointerdown', resume, true)
+        document.addEventListener('keydown', resume, true)
+    }
+    // Pause while the tab is hidden, pick back up when it returns.
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') {
+            if (!music.paused) {
+                clearInterval(fadeTimer)
+                music.pause()
+            }
+        } else if (musicOn && music.paused && music.currentTime > 0) {
+            startMusic()
+        }
+    })
+
     // Phones pause timers while the screen is off or the tab is in the
     // background, so re-check the date whenever the page comes back.
     document.addEventListener('visibilitychange', function () {
