@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>Advent Calendar 2026</title>
+        <meta
+            name="description"
+            content="A digital Advent calendar: a verse, a daily activity and reflections for each day, Dec 1–25."
+        />
+        <meta name="theme-color" content="#fff2dd" />
+        <link
+            rel="preload"
+            href="/adventcalendar/assets/fonts/gelasio-latin-400-normal.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <link
+            rel="preload"
+            href="/adventcalendar/assets/fonts/gelasio-latin-700-italic.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <link rel="stylesheet" href="/adventcalendar/styles.css" />
+    </head>
+    <body>
+        <div class="viewport">
+            <div class="viewport-inner">
+                <main
+                    class="artboard"
+                    id="artboard"
+                    aria-label="Advent Calendar 2026"
+                >
+                    <h1 class="title">
+                        <svg
+                            viewBox="0 0 256 44"
+                            width="256"
+                            height="44"
+                            role="img"
+                            aria-label="Advent Calendar 2026"
+                        >
+                            <defs>
+                                <path
+                                    id="titleArc"
+                                    d="M 6 40 Q 128 -8 250 40"
+                                />
+                            </defs>
+                            <text>
+                                <textPath
+                                    href="#titleArc"
+                                    startOffset="50%"
+                                    text-anchor="middle"
+                                >
+                                    Advent Calendar 2026
+                                </textPath>
+                            </text>
+                        </svg>
+                    </h1>
+                    <p class="today" id="todayLabel">Today: Dec 1</p>
+
+                    <img
+                        class="stage"
+                        src="/adventcalendar/assets/stage.webp"
+                        alt="An illustrated theater stage with the nativity scene: Mary, Joseph and baby Jesus, shepherds, sheep, a Christmas tree and the wise men under a starry sky."
+                        width="352"
+                        height="338"
+                    />
+
+                    <div class="panel" aria-hidden="true"></div>
+                    <div
+                        class="grid"
+                        id="grid"
+                        role="group"
+                        aria-label="Days of Advent"
+                    ></div>
+                </main>
+            </div>
+        </div>
+
+        <!-- Day card -->
+        <div class="overlay" id="dayOverlay" hidden>
+            <div class="scrim" data-close></div>
+            <div class="card-wrap">
+                <section
+                    class="card"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="dayHeading"
+                >
+                    <h2 class="day-heading" id="dayHeading">Day 1</h2>
+                    <button
+                        class="close"
+                        type="button"
+                        data-close
+                        aria-label="Close"
+                    >
+                        <img
+                            src="/adventcalendar/assets/close.svg"
+                            alt=""
+                            width="15"
+                            height="15"
+                        />
+                    </button>
+                    <div class="card-scroll" id="cardScroll">
+                        <div class="card-info">
+                            <div class="verse-reader">
+                                <div class="readings">
+                                    <p
+                                        class="reading-list"
+                                        id="readingList"
+                                    ></p>
+                                    <p class="links" id="links"></p>
+                                </div>
+                                <div class="verse-div">
+                                    <p class="verse-text" id="verseText"></p>
+                                    <button
+                                        class="expand"
+                                        id="expandBtn"
+                                        type="button"
+                                        hidden
+                                    >
+                                        show more
+                                    </button>
+                                </div>
+                                <button
+                                    class="verse-nav"
+                                    id="verseNav"
+                                    type="button"
+                                >
+                                    <span id="verseNavLabel">Next verse</span>
+                                    <img
+                                        src="/adventcalendar/assets/chevron.svg"
+                                        alt=""
+                                        width="7"
+                                        height="11"
+                                    />
+                                </button>
+                            </div>
+
+                            <div class="activity">
+                                <p class="activity-label">Daily Activity</p>
+                                <p class="activity-text" id="activityText"></p>
+                            </div>
+
+                            <div class="reflection">
+                                <p class="reflection-title">
+                                    Devotional Reflections
+                                </p>
+                                <ol id="reflectionList"></ol>
+                                <p
+                                    class="reflection-note"
+                                    id="reflectionNote"
+                                    hidden
+                                ></p>
+                            </div>
+                        </div>
+
+                        <div class="copyright">
+                            <p>
+                                The Holy Bible, English Standard Version®
+                                (ESV®), copyright © 2001 by Crossway, a
+                                publishing ministry of Good News Publishers.
+                                Sign up to receive news and updates about the
+                                ESV:
+                                <a
+                                    href="https://www.bible.com/versions/59?returnTo=JHN.1"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >Learn More About English Standard Version
+                                    2025</a
+                                >
+                            </p>
+                            <p>
+                                The verses and the video link are copied from
+                                The BibleProject “The Road to Christmas” Advent
+                                devotion plan on The Bible App.
+                                <a
+                                    href="https://www.bible.com/reading-plans/78620-bibleproject-the-road-to-christmas"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >View the full devotion plan here</a
+                                >
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Welcome card (first visit only) -->
+        <div class="overlay" id="welcomeOverlay" hidden>
+            <div class="scrim" data-close></div>
+            <div class="card-wrap">
+                <section
+                    class="card welcome"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="welcomeTitle"
+                >
+                    <button
+                        class="close"
+                        type="button"
+                        data-close
+                        aria-label="Close"
+                    >
+                        <img
+                            src="/adventcalendar/assets/close.svg"
+                            alt=""
+                            width="15"
+                            height="15"
+                        />
+                    </button>
+                    <div class="welcome-body">
+                        <p class="welcome-title" id="welcomeTitle">
+                            Welcome to my 2026 digital Advent Calendar!
+                        </p>
+                        <img
+                            src="/adventcalendar/assets/tree.svg"
+                            alt=""
+                            width="27"
+                            height="27"
+                        />
+                        <p>
+                            The devotion is from The BibleProject: Road to
+                            Christmas Plan and I illustrated everything else!
+                        </p>
+                        <img
+                            src="/adventcalendar/assets/gifts.svg"
+                            alt=""
+                            width="27"
+                            height="27"
+                        />
+                        <p>Please enjoy and spread the joy of Christmas!</p>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <script src="/adventcalendar/days.js"></script>
+        <script src="/adventcalendar/app.js"></script>
+    </body>
+</html>
