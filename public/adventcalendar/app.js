@@ -142,37 +142,355 @@
         shownDate = ''
         applyDate()
     })
-    // Opening curtains: once the stage art has loaded, draw the curtains open.
+    // Opening curtains. The closed panels are drawn as a soft mesh (WebGL) and
+    // gathered toward the tiebacks so they end in the same swept shape as the
+    // illustration, the tieback wraps around them, and they stay drawn on top.
+    // Without WebGL (or with reduced motion) the illustration shows as is.
     var curtains = document.getElementById('curtains')
-    if (curtains) {
-        var curtainImgs = curtains.querySelectorAll('img')
-        var openCurtains = function () {
-            if (curtains.classList.contains('is-opening')) return
-            setTimeout(function () {
-                curtains.classList.add('is-opening')
-                setTimeout(function () {
-                    curtains.classList.add('is-open')
-                }, 2500)
-            }, 600)
-        }
-        var waiting = 0
-        Array.prototype.forEach.call(curtainImgs, function (img) {
-            if (!img.complete) {
-                waiting++
-                img.addEventListener('load', function () {
-                    if (--waiting === 0) openCurtains()
-                })
-                img.addEventListener('error', function () {
-                    curtains.classList.add('is-open')
-                })
+    if (curtains)
+        (function () {
+            var done = false
+            var settle = null // set when the WebGL curtains are running
+            function finish() {
+                if (done) return
+                if (settle) return settle()
+                done = true
+                curtains.classList.add('is-open')
             }
-        })
-        if (!waiting) openCurtains()
-        // never leave the stage covered if something stalls
-        setTimeout(function () {
-            curtains.classList.add('is-open')
-        }, 6000)
-    }
+            var imgs = curtains.querySelectorAll('img')
+            var waiting = 0
+            Array.prototype.forEach.call(imgs, function (img) {
+                if (!img.complete) {
+                    waiting++
+                    img.addEventListener('load', function () {
+                        if (--waiting === 0) ready()
+                    })
+                    img.addEventListener('error', finish)
+                }
+            })
+            if (!waiting) setTimeout(ready, 0) // after the helpers below are defined
+            setTimeout(finish, 9000) // never leave the stage covered
+
+            function ready() {
+                if (done) return
+                if (
+                    window.matchMedia &&
+                    window.matchMedia('(prefers-reduced-motion: reduce)')
+                        .matches
+                )
+                    return finish()
+                var play = null
+                try {
+                    play = startGl()
+                } catch (err) {
+                    play = null
+                    curtains.classList.remove('gl')
+                }
+                // no WebGL: skip the animation and just show the illustration
+                if (!play) return finish()
+                setTimeout(function () {
+                    if (!done) play()
+                }, 600)
+            }
+
+            // hand-traced inner edge of each drawn, swept-open curtain (image px)
+            var LEFT = [
+                [398, 240],
+                [390, 270],
+                [372, 330],
+                [342, 390],
+                [306, 450],
+                [262, 500],
+                [218, 532],
+                [190, 552],
+                [186, 585],
+                [198, 640],
+                [214, 700],
+                [234, 760],
+                [256, 830],
+                [258, 860],
+            ]
+            var RIGHT = [
+                [660, 240],
+                [670, 270],
+                [690, 335],
+                [720, 400],
+                [760, 460],
+                [808, 508],
+                [848, 542],
+                [866, 562],
+                [862, 600],
+                [850, 660],
+                [832, 720],
+                [814, 775],
+                [800, 830],
+                [798, 860],
+            ]
+            function edgeAt(pts, y) {
+                if (y <= pts[0][1]) return pts[0][0]
+                for (var i = 1; i < pts.length; i++) {
+                    if (y <= pts[i][1]) {
+                        var a = pts[i - 1]
+                        var b = pts[i]
+                        return (
+                            a[0] + (b[0] - a[0]) * ((y - a[1]) / (b[1] - a[1]))
+                        )
+                    }
+                }
+                return pts[pts.length - 1][0]
+            }
+            function clamp01(x) {
+                return x < 0 ? 0 : x > 1 ? 1 : x
+            }
+            function ease(x) {
+                return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
+            }
+
+            function startGl() {
+                var canvas = document.getElementById('curtainGl')
+                var gl = null
+                try {
+                    gl = canvas.getContext('webgl', {
+                        premultipliedAlpha: true,
+                        alpha: true,
+                        antialias: true,
+                    })
+                } catch (e) {}
+                if (!gl) return null
+                var IW = 1056
+                var IH = 1014
+                var PW = 427
+                var PH = 662
+                var TOP = 190
+                var TIE = 552
+                var NU = 28
+                var NV = 56
+                function size() {
+                    var r = canvas.getBoundingClientRect()
+                    var dpr = Math.min(window.devicePixelRatio || 1, 2)
+                    canvas.width = Math.max(1, Math.round(r.width * dpr))
+                    canvas.height = Math.max(1, Math.round(r.height * dpr))
+                    gl.viewport(0, 0, canvas.width, canvas.height)
+                }
+                var vsrc =
+                    'attribute vec2 p;attribute vec2 t;attribute float s;varying vec2 vt;varying float vs;' +
+                    'void main(){vt=t;vs=s;gl_Position=vec4(p.x/' +
+                    IW +
+                    '.0*2.0-1.0,1.0-p.y/' +
+                    IH +
+                    '.0*2.0,0.0,1.0);}'
+                var fsrc =
+                    'precision mediump float;uniform sampler2D tex;uniform float a;varying vec2 vt;varying float vs;' +
+                    'void main(){vec4 c=texture2D(tex,vt);gl_FragColor=vec4(c.rgb*vs,c.a)*a;}'
+                function sh(type, src) {
+                    var o = gl.createShader(type)
+                    gl.shaderSource(o, src)
+                    gl.compileShader(o)
+                    return o
+                }
+                var prog = gl.createProgram()
+                gl.attachShader(prog, sh(gl.VERTEX_SHADER, vsrc))
+                gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fsrc))
+                gl.linkProgram(prog)
+                if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null
+                gl.useProgram(prog)
+                var locP = gl.getAttribLocation(prog, 'p')
+                var locT = gl.getAttribLocation(prog, 't')
+                var locS = gl.getAttribLocation(prog, 's')
+                var locA = gl.getUniformLocation(prog, 'a')
+                gl.enable(gl.BLEND)
+                gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+                gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+                function texFrom(img) {
+                    var tx = gl.createTexture()
+                    gl.bindTexture(gl.TEXTURE_2D, tx)
+                    gl.texImage2D(
+                        gl.TEXTURE_2D,
+                        0,
+                        gl.RGBA,
+                        gl.RGBA,
+                        gl.UNSIGNED_BYTE,
+                        img
+                    )
+                    gl.texParameteri(
+                        gl.TEXTURE_2D,
+                        gl.TEXTURE_MIN_FILTER,
+                        gl.LINEAR
+                    )
+                    gl.texParameteri(
+                        gl.TEXTURE_2D,
+                        gl.TEXTURE_MAG_FILTER,
+                        gl.LINEAR
+                    )
+                    gl.texParameteri(
+                        gl.TEXTURE_2D,
+                        gl.TEXTURE_WRAP_S,
+                        gl.CLAMP_TO_EDGE
+                    )
+                    gl.texParameteri(
+                        gl.TEXTURE_2D,
+                        gl.TEXTURE_WRAP_T,
+                        gl.CLAMP_TO_EDGE
+                    )
+                    return tx
+                }
+                var panels = [
+                    {
+                        tex: texFrom(curtains.querySelector('.curtain-left')),
+                        left: true,
+                    },
+                    {
+                        tex: texFrom(curtains.querySelector('.curtain-right')),
+                        left: false,
+                    },
+                ]
+                var idx = []
+                for (var j = 0; j < NV; j++) {
+                    for (var i = 0; i < NU; i++) {
+                        var q = j * (NU + 1) + i
+                        idx.push(
+                            q,
+                            q + 1,
+                            q + NU + 1,
+                            q + 1,
+                            q + NU + 2,
+                            q + NU + 1
+                        )
+                    }
+                }
+                var ib = gl.createBuffer()
+                gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib)
+                gl.bufferData(
+                    gl.ELEMENT_ARRAY_BUFFER,
+                    new Uint16Array(idx),
+                    gl.STATIC_DRAW
+                )
+                var nVert = (NU + 1) * (NV + 1)
+                var pos = new Float32Array(nVert * 2)
+                var uv = new Float32Array(nVert * 2)
+                var shade = new Float32Array(nVert)
+                var pb = gl.createBuffer()
+                var tb = gl.createBuffer()
+                var sb = gl.createBuffer()
+
+                function frame(t, alpha) {
+                    gl.clearColor(0, 0, 0, 0)
+                    gl.clear(gl.COLOR_BUFFER_BIT)
+                    gl.uniform1f(locA, alpha)
+                    panels.forEach(function (pn) {
+                        var n = 0
+                        for (var j = 0; j <= NV; j++) {
+                            var v = j / NV
+                            var y = TOP + v * PH
+                            // the pull starts at tieback height and spreads up and down
+                            var d = Math.min(1, Math.abs(y - TIE) / 360)
+                            var local = clamp01((t - 0.22 * d) / 0.78)
+                            var e = ease(local)
+                            // fabric trails behind, then swings into place
+                            var swing =
+                                Math.sin(local * Math.PI) *
+                                (1 - local) *
+                                18 *
+                                (0.4 + d)
+                            var outer = pn.left ? 116 : 940
+                            var inner = edgeAt(pn.left ? LEFT : RIGHT, y)
+                            var openW = Math.abs(inner - outer)
+                            var widthNow = openW * e + PW * (1 - e)
+                            var squeeze = clamp01(1 - widthNow / PW)
+                            for (var i = 0; i <= NU; i++) {
+                                var u = i / NU // 0 = outer edge, 1 = centre seam
+                                var xClosed = pn.left
+                                    ? 113 + u * PW
+                                    : 943 - u * PW
+                                var xOpen = outer + u * (inner - outer)
+                                var x = xClosed + (xOpen - xClosed) * e
+                                x += (pn.left ? 1 : -1) * swing * u
+                                // a little ripple runs across the folds while it moves
+                                x +=
+                                    Math.sin(v * 9 + u * 5 + t * 14) *
+                                    3 *
+                                    Math.sin(local * Math.PI) *
+                                    u
+                                pos[n * 2] = x
+                                pos[n * 2 + 1] = y
+                                uv[n * 2] = pn.left ? u : 1 - u
+                                uv[n * 2 + 1] = v
+                                shade[n] =
+                                    1 -
+                                    0.16 *
+                                        squeeze *
+                                        (0.6 + 0.4 * Math.cos(u * 20))
+                                n++
+                            }
+                        }
+                        gl.bindTexture(gl.TEXTURE_2D, pn.tex)
+                        gl.bindBuffer(gl.ARRAY_BUFFER, pb)
+                        gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW)
+                        gl.enableVertexAttribArray(locP)
+                        gl.vertexAttribPointer(locP, 2, gl.FLOAT, false, 0, 0)
+                        gl.bindBuffer(gl.ARRAY_BUFFER, tb)
+                        gl.bufferData(gl.ARRAY_BUFFER, uv, gl.DYNAMIC_DRAW)
+                        gl.enableVertexAttribArray(locT)
+                        gl.vertexAttribPointer(locT, 2, gl.FLOAT, false, 0, 0)
+                        gl.bindBuffer(gl.ARRAY_BUFFER, sb)
+                        gl.bufferData(gl.ARRAY_BUFFER, shade, gl.DYNAMIC_DRAW)
+                        gl.enableVertexAttribArray(locS)
+                        gl.vertexAttribPointer(locS, 1, gl.FLOAT, false, 0, 0)
+                        gl.drawElements(
+                            gl.TRIANGLES,
+                            idx.length,
+                            gl.UNSIGNED_SHORT,
+                            0
+                        )
+                    })
+                }
+                curtains.classList.add('gl')
+                size()
+                frame(0, 1)
+                var lastT = 0
+                // keep the drawn curtains crisp if the screen size changes
+                window.addEventListener('resize', function () {
+                    size()
+                    frame(lastT, 1)
+                })
+                function setTie(p) {
+                    var cut = ((1 - p) * 100).toFixed(2) + '%'
+                    curtains.querySelector('.tie-left').style.clipPath =
+                        'inset(0 ' + cut + ' 0 0)'
+                    curtains.querySelector('.tie-right').style.clipPath =
+                        'inset(0 0 0 ' + cut + ')'
+                }
+                // jump straight to the tied-back, open state and stay there
+                settle = function () {
+                    done = true
+                    lastT = 1
+                    frame(1, 1)
+                    setTie(1)
+                }
+
+                return function play() {
+                    var PULL = 2400
+                    var TIE_AT = PULL * 0.78
+                    var TIE = 520
+                    var start = null
+                    function step() {
+                        if (done) return
+                        var now = performance.now()
+                        if (start === null) start = now
+                        var ms = now - start
+                        var t = Math.min(1, ms / PULL)
+                        lastT = t
+                        // the tieback wraps in from the pillar once the curtain is gathered
+                        var tp = clamp01((ms - TIE_AT) / TIE)
+                        setTie(1 - Math.pow(1 - tp, 3))
+                        frame(t, 1)
+                        if (t >= 1 && tp >= 1) return settle()
+                        requestAnimationFrame(step)
+                    }
+                    requestAnimationFrame(step)
+                }
+            }
+        })()
 
     // Background music: on by default. Browsers block sound until the visitor
     // interacts, so we try right away and otherwise start on their first tap
