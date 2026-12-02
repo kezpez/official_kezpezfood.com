@@ -315,6 +315,86 @@ ol {
     border-radius: 4px;
 }
 
+/* ---------- Opening curtains ----------
+   Closed curtain panels sit over the stage (k = 351.8 / 1056 image px),
+   with the frame (pillars, valance, ledge) layered on top so they slide
+   behind it. They draw open once the page has loaded. */
+.curtains {
+    position: absolute;
+    left: 25px;
+    top: 101.97px;
+    width: 351.8px;
+    height: 338.03px;
+    z-index: 2;
+    pointer-events: none;
+}
+.curtain-clip {
+    position: absolute;
+    left: 37.65px;
+    top: 63.3px;
+    width: 276.51px;
+    height: 220.5px;
+    overflow: hidden;
+}
+.curtain {
+    position: absolute;
+    top: 0;
+    width: 142.25px;
+    height: 220.5px;
+    will-change: transform;
+}
+.curtain-left {
+    left: 0;
+    transform-origin: left center;
+}
+.curtain-right {
+    right: 0;
+    transform-origin: right center;
+}
+.curtain-top {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 351.8px;
+    height: 338.03px;
+}
+.curtains.is-opening .curtain-left {
+    animation: curtain-open-left 2.4s cubic-bezier(0.55, 0, 0.25, 1) forwards;
+}
+.curtains.is-opening .curtain-right {
+    animation: curtain-open-right 2.4s cubic-bezier(0.55, 0, 0.25, 1) forwards;
+}
+@keyframes curtain-open-left {
+    0% {
+        transform: translateX(0) scaleX(1);
+    }
+    12% {
+        transform: translateX(1.5%) scaleX(1);
+    }
+    100% {
+        transform: translateX(-102%) scaleX(0.55);
+    }
+}
+@keyframes curtain-open-right {
+    0% {
+        transform: translateX(0) scaleX(1);
+    }
+    12% {
+        transform: translateX(-1.5%) scaleX(1);
+    }
+    100% {
+        transform: translateX(102%) scaleX(0.55);
+    }
+}
+.curtains.is-open {
+    display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .curtains {
+        display: none;
+    }
+}
+
 /* ---------- Overlays ---------- */
 .overlay {
     position: fixed;

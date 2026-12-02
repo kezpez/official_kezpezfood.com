@@ -142,6 +142,38 @@
         shownDate = ''
         applyDate()
     })
+    // Opening curtains: once the stage art has loaded, draw the curtains open.
+    var curtains = document.getElementById('curtains')
+    if (curtains) {
+        var curtainImgs = curtains.querySelectorAll('img')
+        var openCurtains = function () {
+            if (curtains.classList.contains('is-opening')) return
+            setTimeout(function () {
+                curtains.classList.add('is-opening')
+                setTimeout(function () {
+                    curtains.classList.add('is-open')
+                }, 2500)
+            }, 600)
+        }
+        var waiting = 0
+        Array.prototype.forEach.call(curtainImgs, function (img) {
+            if (!img.complete) {
+                waiting++
+                img.addEventListener('load', function () {
+                    if (--waiting === 0) openCurtains()
+                })
+                img.addEventListener('error', function () {
+                    curtains.classList.add('is-open')
+                })
+            }
+        })
+        if (!waiting) openCurtains()
+        // never leave the stage covered if something stalls
+        setTimeout(function () {
+            curtains.classList.add('is-open')
+        }, 6000)
+    }
+
     // Background music: on by default. Browsers block sound until the visitor
     // interacts, so we try right away and otherwise start on their first tap
     // anywhere on the page. Turning it off is remembered.
