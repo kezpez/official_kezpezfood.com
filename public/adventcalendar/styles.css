@@ -633,35 +633,6 @@ ol {
     outline-offset: -4px;
     border-radius: 8px;
 }
-/* the card being brought forward slides out a little and back in on top */
-.card-main.swap-in {
-    animation: swap-left 0.42s cubic-bezier(0.3, 0.7, 0.3, 1);
-}
-.card-alt.swap-in {
-    animation: swap-right 0.42s cubic-bezier(0.3, 0.7, 0.3, 1);
-}
-@keyframes swap-left {
-    0% {
-        transform: translateX(0) scale(var(--cs));
-    }
-    45% {
-        transform: translateX(calc(-46px * var(--cs))) scale(var(--cs));
-    }
-    100% {
-        transform: translateX(0) scale(var(--cs));
-    }
-}
-@keyframes swap-right {
-    0% {
-        transform: translateX(0) scale(var(--cs));
-    }
-    45% {
-        transform: translateX(calc(46px * var(--cs))) scale(var(--cs));
-    }
-    100% {
-        transform: translateX(0) scale(var(--cs));
-    }
-}
 /* Volunteer card uses reversed colors: red paper, beige boxes */
 .card-alt {
     background:
@@ -993,8 +964,7 @@ ol {
         animation-duration: 0.3s;
     }
     .card,
-    .scrim,
-    .card.swap-in {
+    .scrim {
         animation: none;
     }
 }

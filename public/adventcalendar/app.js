@@ -923,21 +923,77 @@
         setFront(mainCard)
         fit()
     }
+    // Tapping the card behind: it slides out from behind the front card,
+    // moves on top, then glides back into its own spot and stays in front.
+    var swapping = false
     dayCards.addEventListener('click', function (e) {
         var sw = e.target.closest('.card-switch')
-        if (!sw) return
+        if (!sw || swapping) return
         var card = sw.closest('.card')
-        setFront(card)
-        card.classList.remove('swap-in')
-        void card.offsetWidth
-        card.classList.add('swap-in')
-        card.querySelector('.card-scroll').scrollTop = 0
-        fitBrushBorder()
-        var c = card.querySelector('.close')
-        if (c) c.focus({ preventScroll: true })
-    })
-    dayCards.addEventListener('animationend', function (e) {
-        e.target.classList.remove('swap-in')
+        var other = card === mainCard ? altCard : mainCard
+        var dir = card === mainCard ? -1 : 1
+        var cs =
+            parseFloat(
+                getComputedStyle(document.documentElement).getPropertyValue(
+                    '--cs'
+                )
+            ) || 1
+        var reduce =
+            window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        function done() {
+            swapping = false
+            card.querySelector('.card-scroll').scrollTop = 0
+            fitBrushBorder()
+            var c = card.querySelector('.close')
+            if (c) c.focus({ preventScroll: true })
+        }
+        if (reduce || !card.animate) {
+            setFront(card)
+            return done()
+        }
+        swapping = true
+        var base = 'scale(' + cs + ')'
+        var out = 'translateX(' + dir * 150 * cs + 'px) scale(' + cs + ')'
+        var nudge = 'translateX(' + -dir * 14 * cs + 'px) scale(' + cs + ')'
+        // 1. slide out from behind (still underneath), the front card eases aside
+        var anims = []
+        var a1 = card.animate([{ transform: base }, { transform: out }], {
+            duration: 260,
+            easing: 'cubic-bezier(0.4, 0, 0.6, 1)',
+            fill: 'forwards',
+        })
+        anims.push(a1)
+        anims.push(
+            other.animate([{ transform: base }, { transform: nudge }], {
+                duration: 260,
+                easing: 'cubic-bezier(0.4, 0, 0.6, 1)',
+                fill: 'forwards',
+            })
+        )
+        a1.onfinish = function () {
+            // 2. now on top: glide back into place and stay
+            setFront(card)
+            var a2 = card.animate([{ transform: out }, { transform: base }], {
+                duration: 340,
+                easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)',
+                fill: 'forwards',
+            })
+            anims.push(a2)
+            anims.push(
+                other.animate([{ transform: nudge }, { transform: base }], {
+                    duration: 340,
+                    easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)',
+                    fill: 'forwards',
+                })
+            )
+            a2.onfinish = function () {
+                anims.forEach(function (x) {
+                    x.cancel()
+                })
+                done()
+            }
+        }
     })
 
     el.expand.addEventListener('click', function () {
