@@ -55,7 +55,12 @@
             h = window.innerHeight
         var s = Math.min(w / 402, 1.6)
         document.documentElement.style.setProperty('--s', s.toFixed(4))
-        var cs = Math.min((w - 24) / 335, (h - 24) / 718, 1.4)
+        var stacked = document.querySelector('.card-wrap.stacked')
+        var cs = Math.min(
+            (w - 24) / (stacked ? 366 : 335),
+            (h - 24) / (stacked ? 719 : 718),
+            1.4
+        )
         document.documentElement.style.setProperty(
             '--cs',
             Math.max(cs, 0.5).toFixed(4)
@@ -691,18 +696,19 @@
     // Size the brush border to the reflection box (its height changes per day).
     var reflectionBox = document.getElementById('reflectionBox')
     function fitBrushBorder() {
-        var w = reflectionBox.offsetWidth,
-            h = reflectionBox.offsetHeight
+        dayOverlay.querySelectorAll('.reflection').forEach(fitBox)
+    }
+    function fitBox(box) {
+        var w = box.offsetWidth,
+            h = box.offsetHeight
         if (!w || !h) return
-        reflectionBox
-            .querySelectorAll('.brush-border rect')
-            .forEach(function (r) {
-                r.setAttribute('x', 2.5)
-                r.setAttribute('y', 2.5)
-                r.setAttribute('width', w - 5)
-                r.setAttribute('height', h - 5)
-                r.setAttribute('rx', 9.5)
-            })
+        box.querySelectorAll('.brush-border rect').forEach(function (r) {
+            r.setAttribute('x', 2.5)
+            r.setAttribute('y', 2.5)
+            r.setAttribute('width', w - 5)
+            r.setAttribute('height', h - 5)
+            r.setAttribute('rx', 9.5)
+        })
     }
 
     // ---------- Day 1 confetti ----------
@@ -876,6 +882,7 @@
                 ? 'Reflection Question'
                 : 'Reflection Questions'
 
+        setStack(n === 2) // Day 2 has the volunteer card behind it
         show(dayOverlay)
         el.scroll.scrollTop = 0
         renderVerse()
@@ -893,6 +900,45 @@
             store.set(KEY_OPENED, Object.keys(opened).join(','))
         }
     }
+
+    // ---------- Stacked cards (Day 2) ----------
+    var dayCards = document.getElementById('dayCards')
+    var mainCard = dayCards.querySelector('.card-main')
+    var altCard = document.getElementById('altCard')
+    function setFront(front) {
+        ;[mainCard, altCard].forEach(function (c) {
+            var isFront = c === front
+            c.classList.toggle('is-front', isFront)
+            c.classList.toggle('is-back', !isFront)
+            // the card behind can only be tapped to come forward
+            c.querySelectorAll('.close, .card-scroll').forEach(function (x) {
+                if (isFront) x.removeAttribute('inert')
+                else x.setAttribute('inert', '')
+            })
+        })
+    }
+    function setStack(on) {
+        altCard.hidden = !on
+        dayCards.classList.toggle('stacked', on)
+        setFront(mainCard)
+        fit()
+    }
+    dayCards.addEventListener('click', function (e) {
+        var sw = e.target.closest('.card-switch')
+        if (!sw) return
+        var card = sw.closest('.card')
+        setFront(card)
+        card.classList.remove('swap-in')
+        void card.offsetWidth
+        card.classList.add('swap-in')
+        card.querySelector('.card-scroll').scrollTop = 0
+        fitBrushBorder()
+        var c = card.querySelector('.close')
+        if (c) c.focus({ preventScroll: true })
+    })
+    dayCards.addEventListener('animationend', function (e) {
+        e.target.classList.remove('swap-in')
+    })
 
     el.expand.addEventListener('click', function () {
         cur.expanded = !cur.expanded

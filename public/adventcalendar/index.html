@@ -305,13 +305,18 @@
         <div class="overlay" id="dayOverlay" hidden>
             <div class="scrim" data-close></div>
             <div class="confetti" id="confetti" aria-hidden="true"></div>
-            <div class="card-wrap">
+            <div class="card-wrap" id="dayCards">
                 <section
-                    class="card"
+                    class="card card-main is-front"
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="dayHeading"
                 >
+                    <button
+                        class="card-switch"
+                        type="button"
+                        aria-label="Bring the devotion card to the front"
+                    ></button>
                     <h2 class="day-heading" id="dayHeading">Day 1</h2>
                     <button
                         class="close"
@@ -434,6 +439,182 @@
                             </div>
                         </div>
 
+                        <div class="copyright">
+                            <p>
+                                The Holy Bible, English Standard Version®
+                                (ESV®), copyright © 2001 by Crossway, a
+                                publishing ministry of Good News Publishers.
+                                Sign up to receive news and updates about the
+                                ESV:
+                                <a
+                                    href="https://www.bible.com/versions/59?returnTo=JHN.1"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >Learn More About English Standard Version
+                                    2025</a
+                                >
+                            </p>
+                            <p>
+                                The verses and the video link are copied from
+                                The BibleProject “The Road to Christmas” Advent
+                                devotion plan on The Bible App.
+                                <a
+                                    href="https://www.bible.com/reading-plans/78620-bibleproject-the-road-to-christmas"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >View the full devotion plan here</a
+                                >
+                            </p>
+                        </div>
+                    </div>
+                </section>
+                <!-- Day 2 extra card (Figma "2-volunteer"): sits behind the devotion card -->
+                <section
+                    class="card card-alt is-back"
+                    id="altCard"
+                    aria-labelledby="altHeading"
+                    hidden
+                >
+                    <button
+                        class="card-switch"
+                        type="button"
+                        aria-label="Bring the volunteer opportunities card to the front"
+                    ></button>
+                    <h2 class="day-heading" id="altHeading">Day 2</h2>
+                    <button
+                        class="close"
+                        type="button"
+                        data-close
+                        aria-label="Close"
+                    >
+                        <img
+                            src="/adventcalendar/assets/close.svg"
+                            alt=""
+                            width="15"
+                            height="15"
+                        />
+                    </button>
+                    <div class="card-scroll">
+                        <div class="card-info">
+                            <div class="activity">
+                                <p class="activity-label">Daily Activity</p>
+                                <p class="activity-text">
+                                    Sign up to volunteer at a nonprofit!
+                                </p>
+                            </div>
+                            <div class="reflection volunteer">
+                                <svg
+                                    class="brush-border"
+                                    aria-hidden="true"
+                                    focusable="false"
+                                >
+                                    <rect class="brush-soft" />
+                                    <rect class="brush-main" />
+                                </svg>
+                                <p class="reflection-title">
+                                    NYC Volunteer opportunities
+                                </p>
+                                <ol>
+                                    <li>
+                                        <a
+                                            href="https://hfny.org/"
+                                            target="_blank"
+                                            rel="noopener"
+                                            >Hope for New York</a
+                                        >
+                                        <ol class="sub">
+                                            <li>
+                                                <a
+                                                    href="https://volunteer.hfny.org/"
+                                                    target="_blank"
+                                                    rel="noopener"
+                                                    >List of nonprofits across
+                                                    NYC</a
+                                                >
+                                            </li>
+                                            <li>
+                                                <a
+                                                    href="https://donate.hfny.org/campaign/851631/donate"
+                                                    target="_blank"
+                                                    rel="noopener"
+                                                    >His Toy Store</a
+                                                >
+                                                Gift Donations
+                                            </li>
+                                            <li>
+                                                <a
+                                                    href="https://hfny.org/holiday-volunteer-opportunities/"
+                                                    target="_blank"
+                                                    rel="noopener"
+                                                    >His Toy Store
+                                                    Volunteering</a
+                                                >
+                                            </li>
+                                        </ol>
+                                    </li>
+                                    <li>
+                                        <a
+                                            href="https://volunteer.hfny.org/redhen/org/2972"
+                                            target="_blank"
+                                            rel="noopener"
+                                            >Graffiti Community Ministries</a
+                                        >
+                                    </li>
+                                    <li>
+                                        <a
+                                            href="https://www.cityrelief.org/volunteer"
+                                            target="_blank"
+                                            rel="noopener"
+                                            >City Relief</a
+                                        >
+                                    </li>
+                                    <li>
+                                        <a
+                                            href="https://bowery.volunteerhub.com/vv2/#_"
+                                            target="_blank"
+                                            rel="noopener"
+                                            >The Bowery Mission</a
+                                        >
+                                    </li>
+                                    <li>
+                                        <a
+                                            href="https://www.fathersheartnyc.org/getinvolved"
+                                            target="_blank"
+                                            rel="noopener"
+                                            >Father’s Heart Ministries</a
+                                        >
+                                    </li>
+                                </ol>
+                                <p class="volunteer-note">
+                                    If you don’t know where to volunteer, find
+                                    an opportunity near your neighborhood from
+                                    the HFNY list!
+                                </p>
+                            </div>
+                            <div class="reflection volunteer">
+                                <svg
+                                    class="brush-border"
+                                    aria-hidden="true"
+                                    focusable="false"
+                                >
+                                    <rect class="brush-soft" />
+                                    <rect class="brush-main" />
+                                </svg>
+                                <p class="reflection-title">
+                                    LA Volunteer opportunities
+                                </p>
+                                <ol>
+                                    <li>
+                                        <a
+                                            href="https://tapestrylachurch.churchcenter.com/groups/missions-ministry-teams/mission-ministry-garden-street-ministry"
+                                            target="_blank"
+                                            rel="noopener"
+                                            >Garden Street Ministry</a
+                                        >
+                                    </li>
+                                </ol>
+                            </div>
+                        </div>
                         <div class="copyright">
                             <p>
                                 The Holy Bible, English Standard Version®
